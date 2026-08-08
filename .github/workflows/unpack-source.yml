@@ -1,0 +1,28 @@
+name: Import site source
+
+on:
+  push:
+    paths:
+      - christian-singles-site-source.zip
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack prepared site
+        run: |
+          mkdir -p /tmp/site-source
+          unzip -q christian-singles-site-source.zip -d /tmp/site-source
+          rsync -a /tmp/site-source/ ./ --exclude .git --exclude christian-singles-site-source.zip
+          rm christian-singles-site-source.zip
+      - name: Commit site source
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -m "Import Christian Singles survey site"
+          git push
