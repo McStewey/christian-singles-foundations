@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { FormEvent, useMemo, useRef, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 
 type Answers = Record<string, string | string[]>;
 type Question = { key: string; label: string; type: "radio" | "checkbox" | "textarea" | "likert"; options?: string[]; required?: boolean; max?: number };
@@ -61,7 +61,7 @@ export default function SurveyApp() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [receipt, setReceipt] = useState("");
-  const startedAt = useRef(Date.now());
+  const [startedAt] = useState(() => Date.now());
   const isParent = typeof answers.parentStatus === "string" && answers.parentStatus.startsWith("Yes");
   const active = useMemo(() => sections.filter((s) => !s.parentOnly || isParent), [isParent]);
   const section = active[Math.min(step, active.length - 1)];
@@ -86,7 +86,7 @@ export default function SurveyApp() {
     event.preventDefault(); setSaving(true); setError("");
     const website = new FormData(event.currentTarget).get("website");
     try {
-      const response = await fetch("/api/responses", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers, startedAt: startedAt.current, website }) });
+      const response = await fetch("/api/responses", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers, startedAt: startedAt, website }) });
       const data = await response.json() as { responseId?: string; error?: string };
       if (!response.ok) throw new Error(data.error || "We couldn’t save your response.");
       setReceipt(data.responseId || "received");
